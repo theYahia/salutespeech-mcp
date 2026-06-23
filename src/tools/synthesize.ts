@@ -2,14 +2,28 @@ import { z } from "zod";
 import { salutePost } from "../client.js";
 
 export const synthesizeSpeechSchema = z.object({
-  text: z.string().describe("Text to synthesize into speech"),
-  voice: z.string().default("Nec_24000").describe("Voice: Nec_24000, Bys_24000, May_24000, Tur_24000, Ost_24000, Pon_24000"),
-  format: z.string().default("opus").describe("Audio format: opus, wav16, pcm16"),
+  text: z
+    .string()
+    .min(1)
+    .max(4000)
+    .describe("Text to synthesize (max 4000 chars incl. spaces/markup)"),
+  voice: z
+    .string()
+    .default("Nec_24000")
+    .describe(
+      "Voice id <speaker>_<rate>. Speakers: Nec (Наталья), Bys (Борис), May (Марфа), Tur (Тарас), " +
+        "Ost (Александра), Pon (Сергей), Kin (Kira, English). Rate suffix 24000 or 8000 (telephony) " +
+        "sets the sample rate. Other languages are selected via SSML lang, not the voice id.",
+    ),
+  format: z
+    .string()
+    .default("opus")
+    .describe("Audio container/codec: opus, wav16, pcm16, alaw (sample rate comes from the voice suffix)"),
 });
 
 export async function handleSynthesizeSpeech(params: z.infer<typeof synthesizeSpeechSchema>): Promise<string> {
   const response = await salutePost(
-    `/speech:synthesize?voice=${encodeURIComponent(params.voice)}&format=${encodeURIComponent(params.format)}`,
+    `/text:synthesize?voice=${encodeURIComponent(params.voice)}&format=${encodeURIComponent(params.format)}`,
     params.text,
     "application/text",
   );

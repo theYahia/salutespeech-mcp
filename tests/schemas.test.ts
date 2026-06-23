@@ -34,6 +34,12 @@ describe("zod schemas", () => {
     expect(result.success).toBe(false);
   });
 
+  it("synthesizeSpeechSchema enforces 1..4000 char bounds", () => {
+    expect(synthesizeSpeechSchema.safeParse({ text: "" }).success).toBe(false);
+    expect(synthesizeSpeechSchema.safeParse({ text: "a".repeat(4000) }).success).toBe(true);
+    expect(synthesizeSpeechSchema.safeParse({ text: "a".repeat(4001) }).success).toBe(false);
+  });
+
   it("listModelsSchema defaults to all", () => {
     const result = listModelsSchema.safeParse({});
     expect(result.success).toBe(true);

@@ -10,7 +10,20 @@ import { listModelsSchema, handleListModels } from "./tools/list-models.js";
 import { getTaskStatusSchema, handleGetTaskStatus } from "./tools/get-task-status.js";
 import { recognizeFileSchema, handleRecognizeFile } from "./tools/recognize-file.js";
 
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
+
+// Wrap a string-returning handler into an MCP tool callback, turning thrown errors
+// into a readable tool result (isError) instead of an opaque protocol error.
+function safeTool<T>(handler: (params: T) => Promise<string>) {
+  return async (params: T) => {
+    try {
+      return { content: [{ type: "text" as const, text: await handler(params) }] };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { isError: true, content: [{ type: "text" as const, text: `Error: ${message}` }] };
+    }
+  };
+}
 
 function createMcpServer(): McpServer {
   const server = new McpServer({
@@ -22,35 +35,35 @@ function createMcpServer(): McpServer {
     "recognize_speech",
     "Speech recognition via SaluteSpeech. Accepts Base64 audio, returns text transcription.",
     recognizeSpeechSchema.shape,
-    async (params) => ({ content: [{ type: "text", text: await handleRecognizeSpeech(params) }] }),
+    safeTool(handleRecognizeSpeech),
   );
 
   server.tool(
     "synthesize_speech",
     "Text-to-speech via SaluteSpeech. Accepts text, returns Base64-encoded audio.",
     synthesizeSpeechSchema.shape,
-    async (params) => ({ content: [{ type: "text", text: await handleSynthesizeSpeech(params) }] }),
+    safeTool(handleSynthesizeSpeech),
   );
 
   server.tool(
     "list_models",
     "List available SaluteSpeech models and voices for recognition and synthesis.",
     listModelsSchema.shape,
-    async (params) => ({ content: [{ type: "text", text: await handleListModels(params) }] }),
+    safeTool(handleListModels),
   );
 
   server.tool(
     "get_task_status",
     "Check status of an async SaluteSpeech recognition task by ID.",
     getTaskStatusSchema.shape,
-    async (params) => ({ content: [{ type: "text", text: await handleGetTaskStatus(params) }] }),
+    safeTool(handleGetTaskStatus),
   );
 
   server.tool(
     "recognize_file",
     "Recognize speech from a local audio file. Auto-detects format from extension.",
     recognizeFileSchema.shape,
-    async (params) => ({ content: [{ type: "text", text: await handleRecognizeFile(params) }] }),
+    safeTool(handleRecognizeFile),
   );
 
   return server;
