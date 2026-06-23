@@ -1,6 +1,6 @@
 {
   "name": "@theyahia/salutespeech-mcp",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "MCP server for SaluteSpeech — speech recognition and synthesis (Russia)",
   "type": "module",
   "main": "dist/index.js",

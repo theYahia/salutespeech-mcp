@@ -5,7 +5,40 @@ const OAUTH_URL = "https://ngw.devices.sberbank.ru:9443/api/v2/oauth";
 const TIMEOUT = 60_000;
 const MAX_RETRIES = 3;
 
-function getAuthKey(): string {
+// OAuth scope: SALUTE_SPEECH_PERS (individuals), SALUTE_SPEECH_CORP (legal, postpaid),
+// SALUTE_SPEECH_B2B (legal, prepaid), or legacy SBER_SPEECH. Default = personal.
+function getScope(): string {
+  return process.env.SALUTE_SPEECH_SCOPE || "SALUTE_SPEECH_PERS";
+}
+
+// Node TLS error codes raised when the Russian Trusted Root CA (НУЦ Минцифры) is missing.
+const TLS_CERT_CODES = new Set([
+  "SELF_SIGNED_CERT_IN_CHAIN",
+  "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+  "UNABLE_TO_GET_ISSUER_CERT_LOCALLY",
+  "DEPTH_ZERO_SELF_SIGNED_CERT",
+  "CERT_UNTRUSTED",
+]);
+
+/** If the error is a Sber TLS-trust failure, rewrap it with an actionable hint. */
+export function maybeTlsHint(error: unknown): unknown {
+  const err = error as { code?: string; message?: string; cause?: { code?: string; message?: string } };
+  const code = err?.cause?.code ?? err?.code;
+  const msg = String(err?.cause?.message ?? err?.message ?? "");
+  const looksLikeTls =
+    (code !== undefined && TLS_CERT_CODES.has(code)) ||
+    /self[- ]signed certificate|unable to verify|unable to get local issuer/i.test(msg);
+  if (!looksLikeTls) return error;
+  return new Error(
+    `TLS certificate verification failed talking to Sber (${code ?? "cert error"}). Sber endpoints use the ` +
+      `Russian Trusted Root CA (НУЦ Минцифры), absent from Node's default trust store. Install it and set ` +
+      `NODE_EXTRA_CA_CERTS to the russian_trusted_root_ca_pem.crt path (download: https://www.gosuslugi.ru/crt). ` +
+      `Do NOT set NODE_TLS_REJECT_UNAUTHORIZED=0 in production. Docs: ` +
+      `https://developers.sber.ru/docs/ru/salutespeech/certificates`,
+  );
+}
+
+export function getAuthKey(): string {
   // Priority 1: direct SALUTESPEECH_API_KEY
   if (process.env.SALUTESPEECH_API_KEY) {
     return process.env.SALUTESPEECH_API_KEY;
@@ -49,7 +82,7 @@ class TokenManager {
           "Authorization": `Basic ${authKey}`,
           "RqUID": crypto.randomUUID(),
         },
-        body: "scope=SALUTE_SPEECH_PERS",
+        body: `scope=${encodeURIComponent(getScope())}`,
         signal: controller.signal,
       });
       clearTimeout(timer);
@@ -64,7 +97,7 @@ class TokenManager {
       return this.token;
     } catch (error) {
       clearTimeout(timer);
-      throw error;
+      throw maybeTlsHint(error);
     }
   }
 }
