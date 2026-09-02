@@ -5,7 +5,7 @@ MCP server for Sber SaluteSpeech API — speech recognition (STT) and synthesis 
 [![npm](https://img.shields.io/npm/v/@theyahia/salutespeech-mcp)](https://www.npmjs.com/package/@theyahia/salutespeech-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Part of [Russian API MCP](https://github.com/theYahia/russian-mcp) (50 servers) by [@theYahia](https://github.com/theYahia).
+Part of [WWmcp](https://github.com/theYahia/WWmcp) (46 servers) by [@theYahia](https://github.com/theYahia).
 
 ## Install
 
@@ -106,3 +106,7 @@ Official guide: [SaluteSpeech certificates](https://developers.sber.ru/docs/ru/s
 ## License
 
 MIT
+
+---
+
+Часть [WWmcp](https://github.com/theYahia/WWmcp) · Telegram: [@vhodvai](https://t.me/vhodvai)
