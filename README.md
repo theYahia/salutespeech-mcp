@@ -5,9 +5,9 @@
 [![npm](https://img.shields.io/npm/v/@theyahia/salutespeech-mcp)](https://www.npmjs.com/package/@theyahia/salutespeech-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Part of [WWmcp](https://github.com/theYahia/WWmcp) (46 servers) by [@theYahia](https://github.com/theYahia).
+Часть серии [WWmcp](https://github.com/theYahia/WWmcp) (46 серверов) от [@theYahia](https://github.com/theYahia).
 
-## Install
+## Установка
 
 ### Claude Desktop
 
@@ -29,7 +29,7 @@ Part of [WWmcp](https://github.com/theYahia/WWmcp) (46 servers) by [@theYahia](h
 claude mcp add salutespeech -e SALUTESPEECH_API_KEY=your-key -- npx -y @theyahia/salutespeech-mcp
 ```
 
-### Streamable HTTP mode
+### Режим Streamable HTTP
 
 ```bash
 SALUTESPEECH_API_KEY=your-key npx @theyahia/salutespeech-mcp --http --port=3000
@@ -37,77 +37,77 @@ SALUTESPEECH_API_KEY=your-key npx @theyahia/salutespeech-mcp --http --port=3000
 # GET  http://localhost:3000/health
 ```
 
-## Auth
+## Авторизация
 
-Three options (checked in order):
+Три варианта (проверяются по порядку):
 
-| Env var | Format |
+| Переменная | Формат |
 |---------|--------|
-| `SALUTESPEECH_API_KEY` | Base64-encoded `client_id:client_secret` |
-| `SALUTE_AUTH_KEY` | Same (legacy alias) |
-| `SALUTE_SPEECH_CLIENT_ID` + `SALUTE_SPEECH_CLIENT_SECRET` | Raw credentials (auto-encoded) |
+| `SALUTESPEECH_API_KEY` | Base64 от строки `client_id:client_secret` |
+| `SALUTE_AUTH_KEY` | То же самое (устаревший алиас) |
+| `SALUTE_SPEECH_CLIENT_ID` + `SALUTE_SPEECH_CLIENT_SECRET` | Сырые учётные данные (кодируются автоматически) |
 
-OAuth tokens are obtained and refreshed automatically. The scope defaults to
-`SALUTE_SPEECH_PERS` (individuals); set `SALUTE_SPEECH_SCOPE` for corporate accounts
-(`SALUTE_SPEECH_CORP` — postpaid, `SALUTE_SPEECH_B2B` — prepaid).
-Get credentials at [developers.sber.ru](https://developers.sber.ru).
+OAuth-токены запрашиваются и обновляются автоматически. Scope по умолчанию —
+`SALUTE_SPEECH_PERS` (физлица); для корпоративных аккаунтов задайте `SALUTE_SPEECH_SCOPE`
+(`SALUTE_SPEECH_CORP` — постоплата, `SALUTE_SPEECH_B2B` — предоплата).
+Учётные данные выдаются на [developers.sber.ru](https://developers.sber.ru).
 
-## Tools (5)
+## Инструменты (5)
 
-| Tool | Description |
+| Инструмент | Описание |
 |------|-------------|
-| `recognize_speech` | STT from Base64 audio |
-| `synthesize_speech` | TTS, returns Base64 audio |
-| `list_models` | List recognition models and synthesis voices |
-| `get_task_status` | Check async recognition task status |
-| `recognize_file` | STT from a local file path |
+| `recognize_speech` | Распознавание речи из аудио в Base64 |
+| `synthesize_speech` | Синтез речи, возвращает аудио в Base64 |
+| `list_models` | Список моделей распознавания и голосов синтеза |
+| `get_task_status` | Статус асинхронной задачи распознавания |
+| `recognize_file` | Распознавание речи из локального файла по пути |
 
-## Skills
+## Навыки (Skills)
 
-- `skill-transcribe` — guided workflow for audio transcription
-- `skill-synthesize` — guided workflow for speech synthesis
+- `skill-transcribe` — пошаговый сценарий расшифровки аудио
+- `skill-synthesize` — пошаговый сценарий синтеза речи
 
-## Examples
+## Примеры
 
 ```
-Transcribe the audio file /tmp/meeting.wav
-Synthesize "Hello world" with voice Bys_24000 in wav16 format
-List available voices
+Расшифруй аудиофайл /tmp/meeting.wav
+Озвучь «Привет, мир» голосом Bys_24000 в формате wav16
+Покажи доступные голоса
 ```
 
-## Limits
+## Ограничения
 
-`recognize_speech` / `recognize_file` use the **synchronous** endpoint, capped at
-**2 MB / 1 minute** of audio (larger input returns HTTP 413). For multi-channel audio only
-the first channel is recognized. Longer recordings need the asynchronous flow
-(`data:upload` → `speech:async_recognize` → `task:get` → `data:download`) — not yet exposed
-as tools; `get_task_status` covers the polling step.
+`recognize_speech` и `recognize_file` работают через **синхронный** эндпоинт с лимитом
+**2 МБ / 1 минута** аудио (файл больше — HTTP 413). Для многоканального аудио распознаётся
+только первый канал. Длинные записи требуют асинхронного сценария
+(`data:upload` → `speech:async_recognize` → `task:get` → `data:download`) — он пока не вынесен
+в инструменты; шаг опроса статуса покрывает `get_task_status`.
 
-Synthesis input is capped at **4000 characters** (incl. spaces and SSML markup).
+Текст для синтеза ограничен **4000 символами** (включая пробелы и SSML-разметку).
 
-## Troubleshooting
+## Решение проблем
 
 ### `self-signed certificate in certificate chain` / `UNABLE_TO_VERIFY_LEAF_SIGNATURE`
 
-Sber's endpoints use the **Russian Trusted Root CA (НУЦ Минцифры)**, which is **not** in
-Node.js's default trust store — so the very first OAuth call fails until you trust it.
+Эндпоинты Сбера используют **Russian Trusted Root CA (НУЦ Минцифры)**, которого **нет** в
+дефолтном хранилище доверенных корневых сертификатов Node.js — поэтому самый первый
+OAuth-запрос падает, пока вы его не добавите.
 
-Fix: download the root CA (`russian_trusted_root_ca_pem.crt`) from
-[gosuslugi.ru/crt](https://www.gosuslugi.ru/crt) and point Node at it:
+Решение: скачайте корневой сертификат (`russian_trusted_root_ca_pem.crt`) с
+[gosuslugi.ru/crt](https://www.gosuslugi.ru/crt) и укажите его Node.js:
 
 ```bash
 export NODE_EXTRA_CA_CERTS=/path/to/russian_trusted_root_ca_pem.crt
 ```
 
-In an MCP client, add it to the server's `env` block. **Do not** set
-`NODE_TLS_REJECT_UNAUTHORIZED=0` in production — it disables TLS verification entirely.
-Official guide: [SaluteSpeech certificates](https://developers.sber.ru/docs/ru/salutespeech/certificates).
+В MCP-клиенте добавьте эту переменную в блок `env` сервера. **Не** ставьте
+`NODE_TLS_REJECT_UNAUTHORIZED=0` в продакшене — это полностью отключает проверку TLS.
+Официальная инструкция: [сертификаты SaluteSpeech](https://developers.sber.ru/docs/ru/salutespeech/certificates).
 
-## License
+## Лицензия
 
 MIT
 
 ---
 
 Часть [WWmcp](https://github.com/theYahia/WWmcp) · Telegram: [@vhodvai](https://t.me/vhodvai)
-
